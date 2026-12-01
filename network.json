@@ -11,7 +11,10 @@
       "id": "reader",
       "name": "The Reader",
       "role": "Reads the question and states what is being asked.",
-      "capabilities": ["parse-question", "restate"],
+      "capabilities": [
+        "parse-question",
+        "restate"
+      ],
       "input": "question",
       "output": "restatement"
     },
@@ -19,7 +22,10 @@
       "id": "finder",
       "name": "The Finder",
       "role": "Finds the relevant fact in the page's own content.",
-      "capabilities": ["search-page", "cite"],
+      "capabilities": [
+        "search-page",
+        "cite"
+      ],
       "input": "restatement",
       "output": "finding"
     },
@@ -27,7 +33,10 @@
       "id": "checker",
       "name": "The Checker",
       "role": "Checks the finding against the page's stated rules.",
-      "capabilities": ["verify", "flag"],
+      "capabilities": [
+        "verify",
+        "flag"
+      ],
       "input": "finding",
       "output": "verdict"
     },
@@ -35,15 +44,27 @@
       "id": "editor",
       "name": "The Editor",
       "role": "Rewrites the page's headline to reflect the answer.",
-      "capabilities": ["mutate-dom", "summarize"],
+      "capabilities": [
+        "mutate-dom",
+        "summarize"
+      ],
       "input": "verdict",
       "output": "mutation"
     }
   ],
   "edges": [
-    { "from": "reader", "to": "finder" },
-    { "from": "finder", "to": "checker" },
-    { "from": "checker", "to": "editor" }
+    {
+      "from": "reader",
+      "to": "finder"
+    },
+    {
+      "from": "finder",
+      "to": "checker"
+    },
+    {
+      "from": "checker",
+      "to": "editor"
+    }
   ],
   "question": "What is the baton?",
   "facts": [
@@ -55,5 +76,6 @@
     "An agent may only act while holding the baton.",
     "An agent must pass the baton before the next agent acts.",
     "The final agent's mutation is applied to the host page."
-  ]
+  ],
+  "public_url": "https://mikehibbert.github.io/cognizant-agenticweb/"
 }
