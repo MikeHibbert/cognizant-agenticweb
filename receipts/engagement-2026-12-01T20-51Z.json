@@ -1,0 +1,9 @@
+{
+  "origin": "https://scheduler.example",
+  "request": "I need to reschedule Friday's call.",
+  "answer": "I will move Friday's call to Monday at 10:00, notify both parties with a one-line note, and confirm once both accept.",
+  "timestamp": "2026-12-01T20:51:00Z",
+  "stamp": "BOOKED",
+  "stampedBy": "engagement-receipt.stamper",
+  "stampedAt": "2026-12-01T20:51:01Z"
+}

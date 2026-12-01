@@ -1,0 +1,9 @@
+{
+  "receiptId": "rcpt-bookkeeper-0001",
+  "origin": "https://ledger.hibbert-it.example",
+  "agent": "bookkeeper",
+  "request": "I need my books reconciled for the month",
+  "answer": "The month reconciles except for two entries I have flagged. The summary is filed and the VAT figure is ready for your review.",
+  "timestamp": "2026-11-30T09:16:00Z",
+  "stamp": "BOOKED"
+}

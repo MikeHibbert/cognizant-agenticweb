@@ -1,0 +1,9 @@
+{
+  "receipt_id": "engagement-2026-12-01T09-15-03Z",
+  "origin": "https://clauses.example-origin.dev",
+  "agent_id": "contract-reader",
+  "request": "Read the supplier contract and tell me what I am on the hook for",
+  "answer": "Booked. I will read the supplier contract and return the clauses that bind you, with the ones you can renegotiate marked.",
+  "timestamp": "2026-12-01T09:15:03Z",
+  "stamp": "BOOKED"
+}

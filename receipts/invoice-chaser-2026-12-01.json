@@ -1,0 +1,7 @@
+{
+  "origin": "https://engagement-receipt.household.example/agents/invoice-chaser",
+  "request": "I need my invoices chased",
+  "answer": "Three invoices are overdue. I have sent a firm reminder to each and will report back when the first payment lands.",
+  "timestamp": "2026-12-01T20:45:00Z",
+  "stamp": "BOOKED"
+}

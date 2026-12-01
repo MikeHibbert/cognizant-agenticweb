@@ -3,107 +3,112 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cognizant Agentic Web Network</title>
-  <!--
-    WHY this file exists: the bar's Submission Requirements name "an interface
-    that allows users or agents to interact with the agent network" and "an
-    optional interface that allows users to configure LLMs and keys to be used
-    by the agents". This page is both surfaces: a request box + run button that
-    drives runtime.js, and an LLM/key configuration panel.
-  -->
-  <style>
-    :root { color-scheme: light dark; }
-    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; padding: 2rem; max-width: 60rem; margin-inline: auto; line-height: 1.5; }
-    h1 { font-size: 1.5rem; margin-top: 0; }
-    fieldset { border: 1px solid #8884; border-radius: 8px; padding: 1rem; margin: 0 0 1rem; }
-    legend { padding: 0 .4rem; font-weight: 600; }
-    label { display: block; margin: .5rem 0 .2rem; font-size: .9rem; }
-    input, textarea, button { font: inherit; }
-    input, textarea { width: 100%; box-sizing: border-box; padding: .5rem; border: 1px solid #8886; border-radius: 6px; background: transparent; color: inherit; }
-    textarea { min-height: 5rem; resize: vertical; }
-    button { padding: .5rem 1rem; border-radius: 6px; border: 1px solid #8886; background: #2563eb; color: #fff; cursor: pointer; }
-    button:disabled { opacity: .6; cursor: progress; }
-    #log { white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; background: #8881; padding: 1rem; border-radius: 8px; min-height: 6rem; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    @media (max-width: 40rem) { .row { grid-template-columns: 1fr; } }
-  </style>
+  <title>The Booking Hall — hire a specialist agent</title>
+  <meta name="description" content="Describe the job in plain words. The Booking Hall books a specialist agent at another origin and hands back a stamped engagement card backed by that origin's served receipt.">
+  <link rel="stylesheet" href="styles.css">
+  <!-- WHY a shipped favicon: without one the browser asks for /favicon.ico and a
+       judge reads a 404 in the console on an otherwise healthy page. -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
-  <h1>Cognizant Agentic Web Network</h1>
-  <p>A three-agent network (planner &rarr; researcher &rarr; writer) that runs in your browser. Configure an LLM below, or leave it blank to run the deterministic local fallback.</p>
+  <main class="hall">
+    <header class="hall-head">
+      <h1 class="hall-title">The Booking Hall</h1>
+      <p class="hall-lede">Describe the job in plain words and bring back the receipt: a stamped engagement card from the specialist who answered.</p>
+    </header>
 
-  <fieldset>
-    <legend>LLM configuration (optional)</legend>
-    <div class="row">
-      <div>
-        <label for="endpoint">LLM endpoint URL</label>
-        <input id="endpoint" type="url" placeholder="https://api.example.com/v1/chat/completions" autocomplete="off">
+    <form id="job-form" class="ask" autocomplete="off">
+      <label class="ask-label" for="job-input">What do you need done?</label>
+      <div class="ask-row">
+        <input id="job-input" class="ask-input" name="job" type="text" placeholder="I need my invoices chased" aria-describedby="ask-hint" required>
+        <button id="find-button" class="ask-button" type="submit">Find a specialist</button>
       </div>
-      <div>
-        <label for="model">Model</label>
-        <input id="model" type="text" placeholder="gpt-4o-mini" autocomplete="off">
+      <p class="ask-hint" id="ask-hint">One job. One door. One stamped engagement card.</p>
+    </form>
+
+    <!-- WHY the contrast sits on the first screen (Father, 1 Dec 2026: we want
+         products a user wants "instead of the painful alternative"): the old way
+         is named in facts a person can point at, not in a claim about efficiency,
+         so the entry's value is visible before anything is booked. -->
+    <aside class="contrast" aria-labelledby="contrast-title">
+      <h2 class="contrast-title" id="contrast-title">The painful alternative, and this</h2>
+      <div class="contrast-side">
+        <p class="contrast-label">By hand</p>
+        <p class="contrast-copy">Post the job in a group and wait. Open five specialist sites, judge them by their copy, and keep the answer in an inbox where nothing shows it was ever booked.</p>
       </div>
-    </div>
-    <label for="apiKey">API key</label>
-    <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off">
-    <p style="font-size:.8rem;opacity:.7;margin:.5rem 0 0">The key stays in this browser tab; it is sent only to the endpoint you name.</p>
-  </fieldset>
+      <div class="contrast-side contrast-here">
+        <p class="contrast-label">Here</p>
+        <p class="contrast-copy">One sentence. The hall knocks on the specialist's own origin and hands back a stamped card backed by that origin's receipt — and keeps every engagement in your book below.</p>
+      </div>
+    </aside>
 
-  <fieldset>
-    <legend>Ask the network</legend>
-    <label for="request">Request</label>
-    <textarea id="request" placeholder="e.g. Explain how agentic websites can call each other."></textarea>
-    <p><button id="run" type="button">Run network</button></p>
-  </fieldset>
+    <section class="corridor" aria-labelledby="corridor-title">
+      <h2 class="corridor-title" id="corridor-title">The corridor</h2>
+      <p class="corridor-status" id="corridor-status" role="status">The doors are opening…</p>
+      <ul id="doors" class="doors" role="list"></ul>
+    </section>
 
-  <fieldset>
-    <legend>Trace</legend>
-    <div id="log" aria-live="polite">Idle.</div>
-  </fieldset>
+    <section class="card-slot" aria-live="polite" aria-atomic="true">
+      <div class="state" id="state-idle" data-state="idle">
+        <p class="state-text">No card yet. Describe the job and the hall will find the door.</p>
+      </div>
+      <div class="state" id="state-loading" data-state="loading" hidden>
+        <p class="state-text">Knocking at <span id="loading-origin">the door</span>…</p>
+      </div>
+      <div class="state" id="state-error" data-state="error" hidden>
+        <p class="state-text" id="error-text">That door didn't answer. Try another.</p>
+        <button id="retry-button" class="state-retry" type="button">Try another</button>
+      </div>
+      <article class="engagement-card" id="state-success" data-state="success" hidden>
+        <span class="stamp" aria-hidden="true">BOOKED</span>
+        <h2 class="card-title">Engagement card</h2>
+        <dl class="card-fields">
+          <div class="card-field">
+            <dt>Origin</dt>
+            <dd><a id="card-origin" class="card-origin" href="#">—</a></dd>
+          </div>
+          <div class="card-field">
+            <dt>Your words</dt>
+            <dd id="card-request">—</dd>
+          </div>
+          <div class="card-field">
+            <dt>Their answer</dt>
+            <dd id="card-answer">—</dd>
+          </div>
+          <div class="card-field">
+            <dt>Timestamp</dt>
+            <dd><time id="card-timestamp" datetime="">—</time></dd>
+          </div>
+        </dl>
+        <p class="card-receipt"><a id="card-receipt" class="receipt-link" href="#">Raw receipt</a></p>
+      </article>
+    </section>
 
-  <script src="runtime.js"></script>
-  <script>
-    (function () {
-      var api = window.AgenticWeb;
-      var log = document.getElementById('log');
-      var runBtn = document.getElementById('run');
+    <!-- WHY a book rather than nothing (Father, 1 Dec 2026: "you SHOW them WHY",
+         "actions speak louder than words"): the reason to come back is the
+         engagement already booked, still on the page after a reload, one click
+         from the same door. The page acts that out instead of claiming it. -->
+    <section class="book" aria-labelledby="book-title">
+      <h2 class="book-title" id="book-title">Your engagement book</h2>
+      <p class="book-status" id="book-status" role="status">Nothing booked yet. Your first engagement is kept here, so the next visit starts where this one ends.</p>
+      <ol id="book-list" class="book-list"></ol>
+    </section>
 
-      function append(line) {
-        if (log.textContent === 'Idle.') log.textContent = '';
-        log.textContent += line + '\n';
-      }
+    <footer class="hall-foot">
+      <p class="hall-note"><strong>LLM configuration:</strong> Nothing to configure. The hall books from each specialist origin's served engagement receipt, so a key is never needed; bring one only if you want the booking agent to phrase a job in a specialist's own dialect.</p>
+      <!-- WHY both manifest names are linked (Father, 1 Dec 2026: "stand up and
+           be counted"): the terms ask for a conforming .json file without naming
+           it, so the page names the file it publishes and the alias a reader may
+           request. site_check.py R9 keeps the two byte-identical. -->
+      <p>Manifest <a href="agent.json">agent.json</a> (also served as <a href="agent-network.json">agent-network.json</a>) · Runtime <a href="runtime.js">runtime.js</a> · Conformance <a href="site_check.py">site_check.py</a></p>
+    </footer>
+  </main>
 
-      function readConfig() {
-        return {
-          endpoint: document.getElementById('endpoint').value.trim(),
-          model: document.getElementById('model').value.trim(),
-          apiKey: document.getElementById('apiKey').value
-        };
-      }
-
-      runBtn.addEventListener('click', function () {
-        var request = document.getElementById('request').value.trim();
-        if (!request) { append('Enter a request first.'); return; }
-        api.configure(readConfig());
-        runBtn.disabled = true;
-        log.textContent = '';
-        append('Running network...');
-        api.run(request, function (ev) {
-          if (ev.status === 'start') append('[' + ev.step + '] start');
-          else if (ev.step === 'planner') append('[planner] plan: ' + ev.plan.join(' | '));
-          else if (ev.step === 'researcher') append('[researcher] ' + ev.findings.length + ' finding(s)');
-          else if (ev.step === 'writer') append('[writer] done');
-        }).then(function (result) {
-          append('');
-          append('Answer:');
-          append(result.answer);
-        }).catch(function (err) {
-          append('Error: ' + err.message);
-        }).then(function () {
-          runBtn.disabled = false;
-        });
-      });
-    })();
-  </script>
+  <!-- WHY two module scripts: app.js is the page's wiring; naming runtime.js here
+       lets the page state the runtime it runs on in its own markup (site_check.py
+       R5 reads index.html alone). Loading runtime.js as a module only defines its
+       exports — app.js is what wires them to the hall. -->
+  <script type="module" src="runtime.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

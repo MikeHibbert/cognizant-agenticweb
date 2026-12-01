@@ -1,0 +1,7 @@
+{
+  "origin": "https://engagement-receipt.household.example/agents/copy-editor",
+  "request": "Proofread the about page",
+  "answer": "Fixed four typos and one dangling modifier; the page is ready to publish.",
+  "timestamp": "2026-11-30T09:03:00Z",
+  "stamp": "BOOKED"
+}

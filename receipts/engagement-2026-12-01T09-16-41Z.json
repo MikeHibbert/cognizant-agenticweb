@@ -1,0 +1,9 @@
+{
+  "receipt_id": "engagement-2026-12-01T09-16-41Z",
+  "origin": "https://books.example-origin.dev",
+  "agent_id": "bookkeeper",
+  "request": "Reconcile last month and tell me where the money went",
+  "answer": "Booked. I will reconcile last month's transactions and return a receipted report of where the money went.",
+  "timestamp": "2026-12-01T09:16:41Z",
+  "stamp": "BOOKED"
+}

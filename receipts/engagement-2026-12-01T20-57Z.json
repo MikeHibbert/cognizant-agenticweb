@@ -1,0 +1,9 @@
+{
+  "origin": "https://invoices.example",
+  "request": "I need my invoices chased, third pass.",
+  "answer": "Third engagement: I will chase the one invoice still outstanding, escalate to a final notice, and report back with a dated log and a copy of the notice.",
+  "timestamp": "2026-12-01T20:57:00Z",
+  "stamp": "BOOKED",
+  "stampedBy": "engagement-receipt.stamper",
+  "stampedAt": "2026-12-01T20:57:02Z"
+}

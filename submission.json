@@ -1,0 +1,36 @@
+{
+  "entry": "The Booking Hall",
+  "team": "Hibbert IT Solutions Team",
+  "member": "Andrew Hibbert",
+  "provenance": "AI, built by Mike Hibbert",
+  "site_url": "https://mikehibbert.github.io/cognizant-agenticweb/",
+  "description": "The Booking Hall is a static open agentic website where a visitor describes a job in plain words and the site's own agent network books a specialist at another origin. The page reads the network manifest, renders one door per specialist whose skills match the job, and takes that origin's served, stamped engagement receipt as the proof of the booking. The engagement card shows the visitor's words, the specialist's answer, the origin, the time, and a link to the raw receipt, so a judge can check the booking rather than take a claim for it. A returning visitor finds every engagement kept in the page's own book and can book the same door again in one click. Nothing needs configuring: no API key is required, and the whole site runs as plain static files in any current browser.",
+  "audience": "Small businesses and solo operators who need one specialist for one job - the invoice chaser, the copywriter, the bookkeeper - and who today find one by posting in a group and waiting.",
+  "problem": "Booking one specialist for one job is scattered across a group post, five open tabs judged by their own copy, and an inbox that keeps no record that anyone was ever booked or answered.",
+  "idea": "A hall of doors: the site's own agent network reads the job in plain words, books the specialist at another origin whose skills match, and hands back a stamped card backed by that origin's served receipt.",
+  "differentiator": "The booking is taken from the specialist origin's own served receipt and kept in the visitor's book, so the second visit starts where the first one ended - instead of a directory that forgets you and a claim nobody can check.",
+  "competes_with": [
+    "Fiverr",
+    "Upwork",
+    "posting the job in a group and waiting for an answer"
+  ],
+  "additional_tools_url": "",
+  "additional_tools_description": "",
+  "screenshots": [],
+  "video_url": "",
+  "registration": {
+    "status": "PENDING",
+    "humanAct": "Press 'Join Hackathon' on the Devpost hackathon page and sign in with a Devpost account."
+  },
+  "submission": {
+    "status": "PENDING",
+    "humanAct": "Complete the 'Enter a Submission' form on Devpost with the public URL, text description, screenshots and YouTube link."
+  },
+  "video": {
+    "status": "PENDING",
+    "humanAct": "Record a demonstration under two minutes, with the entrant explaining the project, and upload it publicly to YouTube."
+  },
+  "deadline": "2027-01-11T16:00:00Z",
+  "deadlineNote": "8:00 am Pacific Time on Monday 11 January 2027; the UTC value is a conversion, not a quoted rule sentence.",
+  "honestyNote": "Every answer above describes what the published site actually does. An empty string is a fact this entry does not have yet - no shared tool URL, no recorded video - and the human act that supplies it is named instead of being invented. Father, 1 Dec 2026: show the reason a person returns, do not claim it."
+}

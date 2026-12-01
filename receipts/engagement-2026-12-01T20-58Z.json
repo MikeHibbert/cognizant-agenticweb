@@ -1,0 +1,9 @@
+{
+  "origin": "https://scheduler.example",
+  "request": "I need a receipt for the third invoice-chasing engagement.",
+  "answer": "Stamped. The third engagement with invoices.example is recorded with origin, request, answer, and timestamp; the card is served at receipts/engagement-2026-12-01T20-57Z.json.",
+  "timestamp": "2026-12-01T20:58:00Z",
+  "stamp": "BOOKED",
+  "stampedBy": "engagement-receipt.stamper",
+  "stampedAt": "2026-12-01T20:58:01Z"
+}

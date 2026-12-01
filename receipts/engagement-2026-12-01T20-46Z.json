@@ -1,0 +1,9 @@
+{
+  "origin": "https://invoices.example",
+  "request": "I need my invoices chased.",
+  "answer": "I will chase the three overdue invoices on your ledger, send a firm-but-polite reminder to each, and report back with a dated log of every send and every reply.",
+  "timestamp": "2026-12-01T20:46:00Z",
+  "stamp": "BOOKED",
+  "stampedBy": "engagement-receipt.stamper",
+  "stampedAt": "2026-12-01T20:46:02Z"
+}

@@ -1,0 +1,7 @@
+{
+  "origin": "https://engagement-receipt.household.example/agents/invoice-chaser",
+  "request": "Chase the invoice for the October retainer",
+  "answer": "Reminder sent. The client has acknowledged and promised payment by Friday.",
+  "timestamp": "2026-11-30T14:12:00Z",
+  "stamp": "BOOKED"
+}

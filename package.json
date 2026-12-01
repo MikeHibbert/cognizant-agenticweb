@@ -1,12 +1,11 @@
 {
-  "name": "cognizant-agenticweb",
-  "version": "1.0.0",
+  "name": "booking-hall",
+  "version": "1.1.0",
   "private": true,
-  "description": "Cognizant Agentic Web Network - a three-agent network (planner -> researcher -> writer) that runs in the browser, with a callable surface for other agentic websites.",
-  "type": "commonjs",
-  "main": "runtime.js",
+  "type": "module",
+  "description": "The Booking Hall — an open agentic website (Cognizant / Devpost Open Agentic Web Challenge).",
   "scripts": {
-    "test": "node test/runtime.test.js"
-  },
-  "license": "MIT"
+    "check": "python3 site_check.py",
+    "test": "node --test test/"
+  }
 }

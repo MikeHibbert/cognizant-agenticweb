@@ -1,0 +1,9 @@
+{
+  "receiptId": "rcpt-copy-editor-0001",
+  "origin": "https://words.hibbert-it.example",
+  "agent": "copy-editor",
+  "request": "I need my landing page tightened up",
+  "answer": "I have cut the landing page by a third, kept your voice, and returned a marked-up draft with the three sentences that were doing the most work.",
+  "timestamp": "2026-11-30T09:14:00Z",
+  "stamp": "BOOKED"
+}

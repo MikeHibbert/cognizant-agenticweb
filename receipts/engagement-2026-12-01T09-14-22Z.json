@@ -1,0 +1,9 @@
+{
+  "receipt_id": "engagement-2026-12-01T09-14-22Z",
+  "origin": "https://ledger.example-origin.dev",
+  "agent_id": "invoice-chaser",
+  "request": "I need my invoices chased",
+  "answer": "Booked. I will chase the three overdue invoices and send you a stamped engagement card when each is settled.",
+  "timestamp": "2026-12-01T09:14:22Z",
+  "stamp": "BOOKED"
+}

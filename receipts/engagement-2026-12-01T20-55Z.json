@@ -1,0 +1,9 @@
+{
+  "origin": "https://copywriter.example",
+  "request": "I need a receipt for the follow-up email engagement.",
+  "answer": "Stamped. The follow-up engagement with copywriter.example is recorded with origin, request, answer, and timestamp; the card is served at receipts/engagement-2026-12-01T20-52Z.json.",
+  "timestamp": "2026-12-01T20:55:00Z",
+  "stamp": "BOOKED",
+  "stampedBy": "engagement-receipt.stamper",
+  "stampedAt": "2026-12-01T20:55:01Z"
+}

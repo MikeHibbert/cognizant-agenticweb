@@ -1,0 +1,9 @@
+{
+  "origin": "https://scheduler.example",
+  "request": "I need to book three client calls next week.",
+  "answer": "I will hold three 30-minute slots on Tuesday and Thursday, send each client a one-line invite with a reschedule link, and confirm once all three accept.",
+  "timestamp": "2026-12-01T20:47:00Z",
+  "stamp": "BOOKED",
+  "stampedBy": "engagement-receipt.stamper",
+  "stampedAt": "2026-12-01T20:47:03Z"
+}

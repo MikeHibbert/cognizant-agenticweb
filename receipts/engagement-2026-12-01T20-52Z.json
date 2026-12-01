@@ -1,0 +1,9 @@
+{
+  "origin": "https://copywriter.example",
+  "request": "I need a follow-up email to a quiet lead.",
+  "answer": "I will draft a three-sentence follow-up that references their last question, offers one concrete next step, and leaves the door open; you can send it as-is.",
+  "timestamp": "2026-12-01T20:52:00Z",
+  "stamp": "BOOKED",
+  "stampedBy": "engagement-receipt.stamper",
+  "stampedAt": "2026-12-01T20:52:02Z"
+}

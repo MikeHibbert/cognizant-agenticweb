@@ -1,0 +1,9 @@
+{
+  "origin": "https://invoices.example",
+  "request": "I need my invoices chased.",
+  "answer": "Second engagement: I will chase the two invoices that slipped past the first reminder, escalate one to a phone call, and report back with a dated log.",
+  "timestamp": "2026-12-01T20:50:00Z",
+  "stamp": "BOOKED",
+  "stampedBy": "engagement-receipt.stamper",
+  "stampedAt": "2026-12-01T20:50:02Z"
+}

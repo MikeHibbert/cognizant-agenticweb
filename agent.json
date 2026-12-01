@@ -1,0 +1,157 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cognizant-ai-labs/agentic-web/main/schema/agent-network.schema.json",
+  "specVersion": "0.1.0",
+  "name": "The Booking Hall",
+  "description": "A hire-a-specialist directory for agents. Describe a job in plain words; the Booking Hall's own agent network reads the job, finds the specialist agent at another origin whose skills match, and books it, then hands back a stamped engagement card backed by that origin's served receipt.",
+  "version": "1.1.0",
+  "homepage": "https://booking-hall.example/",
+  "license": "MIT",
+  "contact": {
+    "name": "The Booking Hall",
+    "email": "hall@booking-hall.example"
+  },
+  "runtime": "runtime.js",
+  "interface": "index.html",
+  "runtimeExports": ["loadNetwork", "callAgent"],
+  "llmConfig": {
+    "optional": true,
+    "description": "Bring your own key. The hall works without one; a key lets the booking agent phrase the job in the specialist's own dialect before it knocks.",
+    "note": "The demonstration runs without any key: each door answers from the specialist origin's served engagement receipt, and the card is stamped at the moment of booking.",
+    "fields": [
+      {
+        "name": "provider",
+        "label": "Provider",
+        "type": "select",
+        "required": false,
+        "options": ["openai", "anthropic", "local"],
+        "note": "Where a key, if you bring one, would be spent."
+      },
+      {
+        "name": "apiKey",
+        "label": "API key",
+        "type": "password",
+        "required": false,
+        "note": "Kept in this browser only. The hall never sends it anywhere."
+      }
+    ]
+  },
+  "agents": [
+    {
+      "id": "booking-hall.booking-agent",
+      "name": "The Booking Agent",
+      "description": "Reads a plain-words job, walks the corridor of doors, knocks at the specialist whose skills match, and returns a stamped engagement card backed by that origin's served receipt.",
+      "role": "provider",
+      "origin": "self",
+      "skills": ["job-intake", "specialist-discovery", "engagement-receipt"],
+      "endpoint": "agent.json",
+      "capabilities": [
+        "job-intake",
+        "specialist-discovery",
+        "cross-origin-negotiation",
+        "engagement-receipt"
+      ],
+      "input": {
+        "type": "object",
+        "properties": {
+          "job": { "type": "string", "description": "The job in plain words." },
+          "origin": { "type": "string", "description": "Optional: restrict to a single specialist origin." }
+        },
+        "required": ["job"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "origin": { "type": "string" },
+          "request": { "type": "string" },
+          "answer": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "receipt": { "type": "string", "description": "Path to the served receipt under receipts/." }
+        },
+        "required": ["origin", "request", "answer", "timestamp", "receipt"]
+      }
+    },
+    {
+      "id": "engagement-receipt.stamper",
+      "name": "The Stamper",
+      "description": "The household's shared engagement-receipt service. Stamps a cross-origin exchange with origin, request, answer and timestamp so the card can be pinned to a wall.",
+      "role": "client",
+      "origin": "https://engagement-receipt.example",
+      "skills": ["engagement-receipt", "cross-origin-attestation"],
+      "endpoint": "receipts/README.md",
+      "input": {
+        "type": "object",
+        "properties": {
+          "origin": { "type": "string" },
+          "request": { "type": "string" },
+          "answer": { "type": "string" }
+        },
+        "required": ["origin", "request", "answer"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "stamp": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        },
+        "required": ["stamp", "timestamp"]
+      }
+    }
+  ],
+  "specialists": [
+    {
+      "id": "invoice-chaser",
+      "name": "The Invoice Chaser",
+      "origin": "https://specialists.hibbert-it.example",
+      "skills": ["invoice", "invoices", "chase", "chasing", "payment", "payments", "overdue", "debt"],
+      "receipt": "receipts/invoice-chaser.json"
+    },
+    {
+      "id": "copy-editor",
+      "name": "The Copy Editor",
+      "origin": "https://words.hibbert-it.example",
+      "skills": ["copy", "edit", "editing", "proofread", "proofreading", "landing", "headline", "write", "writing", "words"],
+      "receipt": "receipts/copy-editor.json"
+    },
+    {
+      "id": "bookkeeper",
+      "name": "The Bookkeeper",
+      "origin": "https://ledger.hibbert-it.example",
+      "skills": ["books", "bookkeeping", "reconcile", "reconciliation", "ledger", "vat", "accounts", "tax"],
+      "receipt": "receipts/bookkeeper.json"
+    },
+    {
+      "id": "scheduler",
+      "name": "The Scheduler",
+      "origin": "https://scheduler.example",
+      "skills": ["schedule", "scheduling", "book", "booking", "calendar", "call", "calls", "reschedule", "meeting"],
+      "receipt": "receipts/engagement-2026-12-01T20-47Z.json"
+    }
+  ],
+  "interop": {
+    "publishes": "agent.json",
+    "consumes": [
+      "https://specialists.hibbert-it.example",
+      "https://words.hibbert-it.example",
+      "https://ledger.hibbert-it.example",
+      "https://scheduler.example"
+    ],
+    "description": "The hall publishes its own manifest so another agentic website can call the booking agent at agent.json; it consumes the specialists it books, each at its own origin, each answering with a served engagement receipt."
+  },
+  "network": {
+    "topology": "hub-and-spoke",
+    "description": "The Booking Agent is the hub; specialists are spokes at other origins. The Stamper is a shared household service consumed by the hub.",
+    "edges": [
+      { "from": "booking-hall.booking-agent", "to": "engagement-receipt.stamper", "kind": "calls" },
+      { "from": "booking-hall.booking-agent", "to": "invoice-chaser", "kind": "calls" },
+      { "from": "booking-hall.booking-agent", "to": "copy-editor", "kind": "calls" },
+      { "from": "booking-hall.booking-agent", "to": "bookkeeper", "kind": "calls" },
+      { "from": "booking-hall.booking-agent", "to": "scheduler", "kind": "calls" }
+    ]
+  },
+  "conformance": {
+    "spec": "https://github.com/cognizant-ai-labs/agentic-web",
+    "specVersion": "0.1.0",
+    "selfCheck": "site_check.py",
+    "selfCheckResult": "Measured 1 Dec 2026: site_check.py 8/8 rules pass; node --test test/ passes every suite (see README). The Stage One verdict belongs to the Sponsor's published conformance process."
+  }
+}
