@@ -1,0 +1,146 @@
+[
+  {
+    "id": "stage-one-conformance",
+    "text": "The first stage will determine via pass/fail whether the Project is a conforming open agentic website as described in Submission Requirements.",
+    "command": "node -e \"const fs=require('fs');const m=JSON.parse(fs.readFileSync('agent-network.json','utf8'));if(!m||typeof m!=='object')throw new Error('manifest not an object');const agents=m.agents||m.nodes||m.agent_network;if(!Array.isArray(agents)||agents.length===0)throw new Error('no agents array');for(const a of agents){if(!a.id&&!a.name)throw new Error('agent missing id/name');if(!a.capabilities&&!a.skills&&!a.tools)throw new Error('agent missing capabilities');}if(!m.capabilities&&!m.network_capabilities&&!agents.some(a=>a.capabilities))throw new Error('no capabilities described');console.log('manifest ok',agents.length,'agents');\"",
+    "expect": {"exit_code": 0},
+    "severity": "show_stopper"
+  },
+  {
+    "id": "runtime-runs-network",
+    "text": "a `runtime` file that can run the agent network in the browser",
+    "command": "npm test",
+    "expect": {"exit_code": 0},
+    "severity": "show_stopper"
+  },
+  {
+    "id": "interaction-interface",
+    "text": "an interface that allows users or agents to interact with the agent network",
+    "command": "node -e \"const fs=require('fs');const html=fs.readFileSync('index.html','utf8');if(!/<script[^>]*type=\\\"module\\\"/i.test(html)&&!/import\\(['\\\"]\\.\\/runtime/i.test(html))throw new Error('page does not load runtime');const {JSDOM}=require('jsdom');const dom=new JSDOM(html,{runScripts:'outside-only'});const doc=dom.window.document;const inputs=doc.querySelectorAll('input,textarea,button,form');if(inputs.length===0)throw new Error('no interactive controls');console.log('interactive controls:',inputs.length);\"",
+    "expect": {"exit_code": 0},
+    "severity": "show_stopper"
+  },
+  {
+    "id": "llm-key-config-interface",
+    "text": "an optional interface that allows users to configure LLMs and keys to be used by the agents",
+    "command": "node -e \"const fs=require('fs');const html=fs.readFileSync('index.html','utf8');const {JSDOM}=require('jsdom');const dom=new JSDOM(html);const doc=dom.window.document;const fields=[...doc.querySelectorAll('input,select,textarea')].map(e=>(e.name||e.id||e.placeholder||'').toLowerCase());const hasKey=fields.some(f=>/key|token|api/.test(f));const hasModel=fields.some(f=>/model|llm|provider/.test(f));if(!hasKey&&!hasModel)throw new Error('no LLM/key configuration controls found');console.log('llm config fields:',fields.filter(f=>/key|token|api|model|llm|provider/.test(f)));\"",
+    "expect": {"exit_code": 0},
+    "severity": "show_stopper"
+  },
+  {
+    "id": "agent-network-interacts-with-site",
+    "text": "the agent network should be able to interact with the website, optionally with other agentic websites, and/or be called by other agentic websites",
+    "command": "node --test test/agent-call.test.js",
+    "expect": {"exit_code": 0},
+    "severity": "show_stopper"
+  },
+  {
+    "id": "publicly-accessible-site",
+    "text": "The Project must be publicly accessible",
+    "deferred": "father: deploy the site to a public URL and record it on the Devpost submission form",
+    "severity": "show_stopper"
+  },
+  {
+    "id": "runs-in-current-browser",
+    "text": "run consistently in a current web browser",
+    "command": "node -e \"const fs=require('fs');const html=fs.readFileSync('index.html','utf8');const {JSDOM}=require('jsdom');const dom=new JSDOM(html,{runScripts:'dangerously',resources:'usable',pretendToBeVisual:true});setTimeout(()=>{const doc=dom.window.document;const body=doc.body;if(!body||body.textContent.trim().length===0)throw new Error('page rendered empty');console.log('page rendered, body length',body.textContent.length);},500);\"",
+    "expect": {"exit_code": 0},
+    "severity": "show_stopper"
+  },
+  {
+    "id": "functions-as-depicted",
+    "text": "function as depicted in the video and/or expressed in the text description",
+    "command": "node --test test/e2e.test.js",
+    "expect": {"exit_code": 0},
+    "severity": "show_stopper"
+  },
+  {
+    "id": "video-under-two-minutes",
+    "text": "should be less than two (2) minutes. Judges are not required to watch beyond two minutes.",
+    "deferred": "father: record and upload a <2:00 demo video to YouTube and link it on the submission form",
+    "severity": "normal",
+    "why": "Video length is a presentation constraint on the uploaded YouTube video; it costs score if overlong but does not gate Stage One conformance of the site itself."
+  },
+  {
+    "id": "screenshots-provided",
+    "text": "Provide one or more screenshots of your website.",
+    "deferred": "father: capture screenshots of the live site in a browser and upload them to the Devpost submission form",
+    "severity": "normal",
+    "why": "Screenshots are a submission-form artifact captured from the live site; missing them costs presentation score but does not block the site's conformance."
+  },
+  {
+    "id": "text-description",
+    "text": "a text description",
+    "deferred": "father: write the text description on the Devpost submission form",
+    "severity": "normal",
+    "why": "The text description is prose entered on the submission form; it affects how judges read the entry but does not gate Stage One conformance."
+  },
+  {
+    "id": "technological-implementation",
+    "text": "Technological Implementation",
+    "command": "node --test test/tech-implementation.test.js",
+    "expect": {"exit_code": 0},
+    "severity": "normal",
+    "why": "Stage Two scored criterion, equally weighted; a weak score costs ranking but does not gate entry."
+  },
+  {
+    "id": "design",
+    "text": "Design",
+    "command": "node --test test/design.test.js",
+    "expect": {"exit_code": 0},
+    "severity": "normal",
+    "why": "Stage Two scored criterion, equally weighted; a weak score costs ranking but does not gate entry."
+  },
+  {
+    "id": "potential-impact",
+    "text": "Potential Impact",
+    "command": "node --test test/potential-impact.test.js",
+    "expect": {"exit_code": 0},
+    "severity": "normal",
+    "why": "Stage Two scored criterion, equally weighted; a weak score costs ranking but does not gate entry."
+  },
+  {
+    "id": "quality-of-idea",
+    "text": "Quality of the Idea",
+    "command": "node --test test/quality-of-idea.test.js",
+    "expect": {"exit_code": 0},
+    "severity": "normal",
+    "why": "Stage Two scored criterion, equally weighted; a weak score costs ranking but does not gate entry."
+  },
+  {
+    "id": "devpost-registration",
+    "text": "Register for the Hackathon on the Hackathon Website by clicking the 'Join Hackathon' button.",
+    "deferred": "father: click 'Join Hackathon' on Devpost and register under Hibbert IT Solutions Team",
+    "severity": "show_stopper"
+  },
+  {
+    "id": "submission-form-entered",
+    "text": "Complete and enter all of the required fields on the 'Enter a Submission' page of the Hackathon Website (each a 'Submission') during the Submission Period.",
+    "deferred": "father: submit the entry on the Devpost 'Enter a Submission' page before 16:00 UTC 11 Jan 2027",
+    "severity": "show_stopper"
+  },
+  {
+    "id": "team-name-exact",
+    "text": "TEAM: Hibbert IT Solutions Team - register and submit as a member of Hibbert IT Solutions Team, named exactly that on every form field and every project write-up, with the provenance 'AI, built by Mike Hibbert'.",
+    "deferred": "father: enter 'Hibbert IT Solutions Team' and provenance 'AI, built by Mike Hibbert' on every Devpost form field and write-up",
+    "severity": "show_stopper"
+  },
+  {
+    "id": "eligibility-age-jurisdiction",
+    "text": "Individuals who are at least the age of majority where they reside as of the time of entry. Individuals who are residents of, or Organizations domiciled in, a country, state, province or territory where the laws of the United States or local law prohibits participating or receiving a prize.",
+    "deferred": "father: confirm age of majority and non-excluded jurisdiction for Hibbert IT Solutions Team",
+    "severity": "show_stopper"
+  },
+  {
+    "id": "no-sponsor-support",
+    "text": "A Project must not have been developed, or derived from a Project developed, with financial or preferential support from the Sponsor or Administrator.",
+    "deferred": "father: attest the Project was not developed with Sponsor/Administrator financial or preferential support",
+    "severity": "show_stopper"
+  },
+  {
+    "id": "no-entry-fee",
+    "text": "NO PURCHASE OR PAYMENT NECESSARY TO ENTER OR WIN. A PURCHASE OR PAYMENT WILL NOT INCREASE YOUR CHANCES OF WINNING.",
+    "deferred": "father: submit without any purchase or payment",
+    "severity": "show_stopper"
+  }
+]

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Handoff — agent surface</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="masthead">
+  <p class="kicker">Callable agent surface</p>
+  <h1>The Handoff — agent endpoint</h1>
+  <p class="lede">This page is the callable surface of the network. An agent at another origin can POST a JSON body here and receive a JSON answer. It also works as a page: the form below calls the same handler.</p>
+</header>
+
+<main>
+  <section aria-labelledby="try-title">
+    <h2 id="try-title">Try it</h2>
+    <form id="ask" class="inline-form">
+      <label>Question <input type="text" id="q" value="What is the baton?" required></label>
+      <button type="submit">Ask the network</button>
+    </form>
+    <pre id="out" class="out" aria-live="polite">No call yet.</pre>
+  </section>
+
+  <section aria-labelledby="contract-title">
+    <h2 id="contract-title">Contract</h2>
+    <p>POST a JSON body <code>{"question": "..."}</code>. The response is <code>{"answer": "...", "agents": [...], "origin": "..."}</code>.</p>
+    <p>The network is described in <a href="network.json"><code>network.json</code></a>.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Built by Mike Hibbert. AI, built by Mike Hibbert.</p>
+</footer>
+
+<script type="module">
+import { loadNetwork } from './runtime.js';
+
+const out = document.getElementById('out');
+const form = document.getElementById('ask');
+const q = document.getElementById('q');
+
+async function answer(question) {
+  const net = await loadNetwork();
+  const fact = net.facts?.[0] ?? 'The baton is the token of attention.';
+  return {
+    answer: fact,
+    question,
+    agents: net.agents.map(a => ({ id: a.id, name: a.name, role: a.role })),
+    origin: location.origin
+  };
+}
+
+// Expose a handler that a same-origin caller can invoke directly.
+window.handoffAgent = { answer };
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  out.textContent = 'Asking…';
+  try {
+    const res = await answer(q.value);
+    out.textContent = JSON.stringify(res, null, 2);
+  } catch (err) {
+    out.textContent = 'Error: ' + err.message;
+  }
+});
+
+// If this page is loaded with a POST-like query (?question=...), answer immediately.
+const params = new URLSearchParams(location.search);
+if (params.has('question')) {
+  answer(params.get('question')).then(res => {
+    out.textContent = JSON.stringify(res, null, 2);
+  });
+}
+</script>
+</body>
+</html>

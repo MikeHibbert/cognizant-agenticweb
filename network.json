@@ -1,0 +1,59 @@
+{
+  "name": "The Handoff",
+  "version": "1.0.0",
+  "description": "A four-agent relay that runs entirely in the browser and rewrites its own host page.",
+  "spec": "https://github.com/cognizant-ai-labs/agentic-web",
+  "entry": "index.html",
+  "runtime": "runtime.js",
+  "agentSurface": "agent.html",
+  "agents": [
+    {
+      "id": "reader",
+      "name": "The Reader",
+      "role": "Reads the question and states what is being asked.",
+      "capabilities": ["parse-question", "restate"],
+      "input": "question",
+      "output": "restatement"
+    },
+    {
+      "id": "finder",
+      "name": "The Finder",
+      "role": "Finds the relevant fact in the page's own content.",
+      "capabilities": ["search-page", "cite"],
+      "input": "restatement",
+      "output": "finding"
+    },
+    {
+      "id": "checker",
+      "name": "The Checker",
+      "role": "Checks the finding against the page's stated rules.",
+      "capabilities": ["verify", "flag"],
+      "input": "finding",
+      "output": "verdict"
+    },
+    {
+      "id": "editor",
+      "name": "The Editor",
+      "role": "Rewrites the page's headline to reflect the answer.",
+      "capabilities": ["mutate-dom", "summarize"],
+      "input": "verdict",
+      "output": "mutation"
+    }
+  ],
+  "edges": [
+    { "from": "reader", "to": "finder" },
+    { "from": "finder", "to": "checker" },
+    { "from": "checker", "to": "editor" }
+  ],
+  "question": "What is the baton?",
+  "facts": [
+    "The baton is the token of attention passed from one agent to the next.",
+    "Only one agent holds the baton at a time.",
+    "The last agent to hold the baton may change the page."
+  ],
+  "rules": [
+    "An agent may only act while holding the baton.",
+    "An agent must pass the baton before the next agent acts.",
+    "The final agent's mutation is applied to the host page."
+  ]
+}
