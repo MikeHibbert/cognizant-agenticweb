@@ -16,7 +16,10 @@
   ],
   "additional_tools_url": "",
   "additional_tools_description": "",
-  "screenshots": [],
+  "screenshots": [
+    "screenshots/demo-1440x900.png",
+    "screenshots/demo-390x844.png"
+  ],
   "video_url": "",
   "registration": {
     "status": "PENDING",
