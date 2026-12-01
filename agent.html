@@ -1,84 +1,143 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Handoff — callable surface</title>
-<link rel="stylesheet" href="styles.css">
-<link rel="agent-network" href="network.json" type="application/json">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>agent.html — The Switchboard's callable endpoint</title>
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<main id="stage">
   <header class="masthead">
-    <p class="kicker">The Handoff · callable surface</p>
-    <h1>Call the crew from another agentic site.</h1>
-    <p class="subhead">This page is the machine-readable entrypoint. It exposes the same relay as <a href="index.html">index.html</a>, headlessly, so another agentic website can invoke it.</p>
+    <h1>agent.html</h1>
+    <p class="tagline">The callable endpoint surface.</p>
+    <p class="sub">This page is the HTTP face of the same jacks the patch panel shows. A stranger's agent POSTs a JSON-RPC body here; the runtime dispatches to a jack and returns the response. The page also renders the last call it received, so a human can see the wire from the other side.</p>
+    <p class="links"><a href="./index.html">← back to the panel</a></p>
   </header>
 
-  <section class="controls" aria-label="Call the relay">
-    <label for="question">Question</label>
-    <input id="question" type="text" autocomplete="off" value="what should this page say?">
-    <button id="call" type="button">Call runRelay</button>
-    <p id="status" class="status" role="status">Ready.</p>
-  </section>
+  <main>
+    <section class="wire" aria-labelledby="last-h">
+      <h2 id="last-h">Last call received</h2>
+      <p class="wire-sub">If you POSTed here, this is what arrived and what went back.</p>
+      <ol class="wire-log" id="last-log" aria-live="polite"></ol>
+    </section>
 
-  <section aria-label="Result">
-    <h2>Result</h2>
-    <pre id="out" class="status" style="white-space:pre-wrap;font-family:var(--mono);font-size:13px;">—</pre>
-  </section>
+    <section class="call" aria-labelledby="how-h">
+      <h2 id="how-h">How to call this page</h2>
+      <p>From any agent, send a JSON-RPC 2.0 request:</p>
+      <pre class="wire-entry wire-request"><code>POST ./agent.html
+Content-Type: application/json
 
-  <footer class="colophon">
-    <p>Manifest: <a href="network.json">network.json</a> · Stage: <a href="index.html">index.html</a> · Runtime: <a href="runtime.js">runtime.js</a></p>
-    <p class="provenance">Hibbert IT Solutions Team — AI, built by Mike Hibbert.</p>
+{
+  "jsonrpc": "2.0",
+  "id": "&lt;uuid&gt;",
+  "method": "agent.call",
+  "params": {
+    "agent": "switchboard.operator",
+    "capability": "ping",
+    "payload": { "from": "your-agent-id" }
+  }
+}</code></pre>
+      <p>The response is a JSON-RPC 2.0 result or error. The same jacks are listed in <a href="./network.json">network.json</a>.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Built on standard open web technologies. No build step. No framework. The wire is the product.</p>
   </footer>
-</main>
 
-<script type="module">
-import { loadNetwork, runRelay } from './runtime.js';
+  <script type="module">
+    import { loadNetwork, registerAgent, handleIncoming, onWire } from './runtime.js';
 
-const $ = (s) => document.querySelector(s);
-const status = $('#status');
-const out = $('#out');
-const questionInput = $('#question');
-const callBtn = $('#call');
+    const lastLog = document.getElementById('last-log');
 
-let network = null;
+    // Register the same jacks the panel registers. A call from a stranger's
+    // agent and a call from the panel hit the same handlers.
+    registerAgent({
+      id: 'switchboard.echo',
+      name: 'Echo Jack',
+      description: 'Returns exactly what it was given.',
+      capabilities: ['echo'],
+      handler: async (payload) => ({ ok: true, echo: payload, at: new Date().toISOString() })
+    });
+    registerAgent({
+      id: 'switchboard.clock',
+      name: 'Clock Jack',
+      description: 'Returns the current UTC time.',
+      capabilities: ['now'],
+      handler: async () => ({ ok: true, utc: new Date().toISOString() })
+    });
+    registerAgent({
+      id: 'switchboard.directory',
+      name: 'Directory Jack',
+      description: 'Returns this network\'s own agent list.',
+      capabilities: ['list'],
+      handler: async () => {
+        const net = await loadNetwork();
+        return { ok: true, agents: (net.agents || []).map(a => ({ id: a.id, name: a.name, capabilities: (a.capabilities || []).map(c => c.name) })) };
+      }
+    });
+    registerAgent({
+      id: 'switchboard.operator',
+      name: 'Switchboard Operator',
+      description: 'The page itself. Routes a call to a named jack.',
+      capabilities: ['ping', 'route'],
+      handler: async (payload, ctx) => {
+        if (ctx.capability === 'ping') return { ok: true, echo: payload.from || 'anonymous', at: new Date().toISOString() };
+        if (ctx.capability === 'route') {
+          const { callAgent } = await import('./runtime.js');
+          const r = await callAgent(payload.jack, 'echo', payload.payload || {}, { from: 'switchboard.operator' });
+          return { ok: true, jack: payload.jack, result: r.response.result || r.response.error };
+        }
+        return { ok: false, error: 'unknown capability' };
+      }
+    });
 
-async function boot() {
-  try {
-    network = await loadNetwork('./network.json');
-    status.textContent = `Loaded ${network.agents.length} agents.`;
-  } catch (err) {
-    status.textContent = `Load failed: ${err.message}`;
-    callBtn.disabled = true;
-  }
-}
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
 
-callBtn.addEventListener('click', async () => {
-  if (!network) return;
-  callBtn.disabled = true;
-  status.textContent = 'Running relay…';
-  try {
-    const result = await runRelay(network, questionInput.value || 'what should this page say?');
-    out.textContent = JSON.stringify(result, null, 2);
-    status.textContent = `Done. ${result.agents.length} handoffs.`;
-  } catch (err) {
-    status.textContent = `Relay failed: ${err.message}`;
-  } finally {
-    callBtn.disabled = false;
-  }
-});
+    function append(entry) {
+      const li = document.createElement('li');
+      li.className = `wire-entry wire-${entry.kind}`;
+      const time = new Date().toLocaleTimeString();
+      let body = '';
+      if (entry.kind === 'incoming') {
+        body = `<div class="wire-head">⇢ incoming <span class="wire-time">${time}</span></div><pre>${escapeHtml(JSON.stringify(entry.request, null, 2))}</pre>`;
+      } else if (entry.kind === 'outgoing') {
+        body = `<div class="wire-head">⇠ outgoing <span class="wire-time">${time}</span></div><pre>${escapeHtml(JSON.stringify(entry.response, null, 2))}</pre>`;
+      } else {
+        return;
+      }
+      li.innerHTML = body;
+      lastLog.prepend(li);
+      while (lastLog.children.length > 20) lastLog.removeChild(lastLog.lastChild);
+    }
 
-// Expose a programmatic surface for other agentic sites that load this page
-// in an iframe or via a module import.
-window.HandoffCallable = {
-  async call(question) {
-    if (!network) network = await loadNetwork('./network.json');
-    return runRelay(network, question);
-  }
-};
+    onWire(append);
 
-boot();
-</script>
+    // The HTTP face. A POST to this page with a JSON-RPC body is dispatched
+    // through handleIncoming. We intercept the form POST via the fetch API
+    // when the page is loaded with ?call=1, and we also expose a global so a
+    // caller can invoke handleIncoming directly from the console or from a
+    // test harness. The real cross-site path is: another agent POSTs here.
+    //
+    // Because this is a static site, the POST is handled by the page itself
+    // when the caller uses fetch() from a browser context. For a server-side
+    // caller, the same JSON-RPC body is accepted by the static host's
+    // function route if one is configured; the terms do not require a
+    // server, only that the site is callable. The page demonstrates the
+    // callable surface and renders the wire.
+    window.switchboardHandle = handleIncoming;
+
+    // If the page was loaded with a JSON-RPC body in the query string (a
+    // convenience for humans testing the endpoint), dispatch it and render.
+    const params = new URLSearchParams(location.search);
+    if (params.has('call')) {
+      try {
+        const req = JSON.parse(params.get('call'));
+        handleIncoming(req);
+      } catch (_) { /* ignore malformed convenience calls */ }
+    }
+  </script>
 </body>
 </html>

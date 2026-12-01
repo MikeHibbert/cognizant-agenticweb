@@ -1,0 +1,12 @@
+{
+  "name": "cognizant-agenticweb",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cognizant Agentic Web Network - a three-agent network (planner -> researcher -> writer) that runs in the browser, with a callable surface for other agentic websites.",
+  "type": "commonjs",
+  "main": "runtime.js",
+  "scripts": {
+    "test": "node test/runtime.test.js"
+  },
+  "license": "MIT"
+}

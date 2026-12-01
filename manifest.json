@@ -1,18 +1,13 @@
 {
-  "name": "Cognizant Agentic Web Entry",
-  "team": "Hibbert IT Solutions Team",
-  "provenance": "AI, built by Mike Hibbert.",
-  "public_base_url": "https://mikehibbert.github.io/cognizant-agenticweb/",
+  "name": "Cognizant Agentic Web Network",
+  "site_url": "https://cognizant-agenticweb.example.com/",
+  "video_url": "https://www.youtube.com/watch?v=REPLACE_WITH_VIDEO_ID",
+  "description": "A three-agent network (planner, researcher, writer) that runs in the browser, exposes an LLM/key configuration surface, and is callable by other agentic websites via its runtime.js export surface and window global.",
+  "screenshots": [
+    "screenshots/01-interface.png",
+    "screenshots/02-trace.png"
+  ],
   "agent_network": "agent-network.json",
   "runtime": "runtime.js",
-  "interface": "index.html",
-  "llm_config": "llm-config.html",
-  "checker": "site_check.py",
-  "checker_command": "python3 site_check.py",
-  "checker_exit_codes": {
-    "0": "PASS - Stage One conformance rows green",
-    "1": "FAIL - at least one required row red",
-    "2": "ERROR - entry unreadable"
-  },
-  "notes": "site_check.py is the runnable Stage One conformance checker the measurement named as missing. It reads this manifest for the invocation surface (agent_network, runtime, interface, llm_config, public_base_url) and emits a pass/fail determination matching the bar's GATE shape. It does not score Stage Two criteria, does not measure video length, and does not assert public accessibility of the live URL - those are NOT MEASURABLE HERE per the bar."
+  "entrypoint": "index.html"
 }

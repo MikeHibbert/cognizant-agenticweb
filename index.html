@@ -1,65 +1,109 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hibbert IT Solutions Agent Network</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cognizant Agentic Web Network</title>
+  <!--
+    WHY this file exists: the bar's Submission Requirements name "an interface
+    that allows users or agents to interact with the agent network" and "an
+    optional interface that allows users to configure LLMs and keys to be used
+    by the agents". This page is both surfaces: a request box + run button that
+    drives runtime.js, and an LLM/key configuration panel.
+  -->
   <style>
     :root { color-scheme: light dark; }
-    body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
-    h1 { font-size: 1.4rem; }
-    form { display: grid; gap: .5rem; margin: 1rem 0; }
-    label { font-weight: 600; }
-    input, select, textarea, button { font: inherit; padding: .4rem .5rem; }
-    pre { background: #1113; padding: .75rem; overflow-x: auto; border-radius: .4rem; }
-    nav a { margin-right: 1rem; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; padding: 2rem; max-width: 60rem; margin-inline: auto; line-height: 1.5; }
+    h1 { font-size: 1.5rem; margin-top: 0; }
+    fieldset { border: 1px solid #8884; border-radius: 8px; padding: 1rem; margin: 0 0 1rem; }
+    legend { padding: 0 .4rem; font-weight: 600; }
+    label { display: block; margin: .5rem 0 .2rem; font-size: .9rem; }
+    input, textarea, button { font: inherit; }
+    input, textarea { width: 100%; box-sizing: border-box; padding: .5rem; border: 1px solid #8886; border-radius: 6px; background: transparent; color: inherit; }
+    textarea { min-height: 5rem; resize: vertical; }
+    button { padding: .5rem 1rem; border-radius: 6px; border: 1px solid #8886; background: #2563eb; color: #fff; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: progress; }
+    #log { white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; background: #8881; padding: 1rem; border-radius: 8px; min-height: 6rem; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 40rem) { .row { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <h1>Hibbert IT Solutions Agent Network</h1>
-  <p>This page is the interaction interface for the agent network. It loads <code>runtime.js</code>, which imports <code>agent-network.json</code> and exposes a callable surface on <code>window.HibbertAgentNetwork</code> for other agentic websites.</p>
-  <nav>
-    <a href="llm-config.html">Configure LLM &amp; keys</a>
-    <a href="agent-network.json">agent-network.json</a>
-  </nav>
+  <h1>Cognizant Agentic Web Network</h1>
+  <p>A three-agent network (planner &rarr; researcher &rarr; writer) that runs in your browser. Configure an LLM below, or leave it blank to run the deterministic local fallback.</p>
 
-  <form id="ask-form">
-    <label for="agent">Agent</label>
-    <select id="agent" name="agent"></select>
-    <label for="question">Question</label>
-    <textarea id="question" name="question" rows="3" placeholder="Ask the network..."></textarea>
-    <button type="submit">Ask</button>
-  </form>
+  <fieldset>
+    <legend>LLM configuration (optional)</legend>
+    <div class="row">
+      <div>
+        <label for="endpoint">LLM endpoint URL</label>
+        <input id="endpoint" type="url" placeholder="https://api.example.com/v1/chat/completions" autocomplete="off">
+      </div>
+      <div>
+        <label for="model">Model</label>
+        <input id="model" type="text" placeholder="gpt-4o-mini" autocomplete="off">
+      </div>
+    </div>
+    <label for="apiKey">API key</label>
+    <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off">
+    <p style="font-size:.8rem;opacity:.7;margin:.5rem 0 0">The key stays in this browser tab; it is sent only to the endpoint you name.</p>
+  </fieldset>
 
-  <h2>Reply</h2>
-  <pre id="reply">(no reply yet)</pre>
+  <fieldset>
+    <legend>Ask the network</legend>
+    <label for="request">Request</label>
+    <textarea id="request" placeholder="e.g. Explain how agentic websites can call each other."></textarea>
+    <p><button id="run" type="button">Run network</button></p>
+  </fieldset>
 
-  <h2>Network surface</h2>
-  <pre id="surface">(loading...)</pre>
+  <fieldset>
+    <legend>Trace</legend>
+    <div id="log" aria-live="polite">Idle.</div>
+  </fieldset>
 
-  <script type="module">
-    import { HibbertAgentNetwork } from "./runtime.js";
+  <script src="runtime.js"></script>
+  <script>
+    (function () {
+      var api = window.AgenticWeb;
+      var log = document.getElementById('log');
+      var runBtn = document.getElementById('run');
 
-    const agentSelect = document.getElementById("agent");
-    const replyEl = document.getElementById("reply");
-    const surfaceEl = document.getElementById("surface");
+      function append(line) {
+        if (log.textContent === 'Idle.') log.textContent = '';
+        log.textContent += line + '\n';
+      }
 
-    const agents = HibbertAgentNetwork.call("list_agents", {}).result;
-    for (const a of agents) {
-      const opt = document.createElement("option");
-      opt.value = a.id;
-      opt.textContent = a.name;
-      agentSelect.appendChild(opt);
-    }
-    surfaceEl.textContent = JSON.stringify(HibbertAgentNetwork.call("describe_network", {}).result, null, 2);
+      function readConfig() {
+        return {
+          endpoint: document.getElementById('endpoint').value.trim(),
+          model: document.getElementById('model').value.trim(),
+          apiKey: document.getElementById('apiKey').value
+        };
+      }
 
-    document.getElementById("ask-form").addEventListener("submit", (ev) => {
-      ev.preventDefault();
-      const agent_id = agentSelect.value;
-      const question = document.getElementById("question").value;
-      const out = HibbertAgentNetwork.call("ask_agent", { agent_id, question });
-      replyEl.textContent = JSON.stringify(out, null, 2);
-    });
+      runBtn.addEventListener('click', function () {
+        var request = document.getElementById('request').value.trim();
+        if (!request) { append('Enter a request first.'); return; }
+        api.configure(readConfig());
+        runBtn.disabled = true;
+        log.textContent = '';
+        append('Running network...');
+        api.run(request, function (ev) {
+          if (ev.status === 'start') append('[' + ev.step + '] start');
+          else if (ev.step === 'planner') append('[planner] plan: ' + ev.plan.join(' | '));
+          else if (ev.step === 'researcher') append('[researcher] ' + ev.findings.length + ' finding(s)');
+          else if (ev.step === 'writer') append('[writer] done');
+        }).then(function (result) {
+          append('');
+          append('Answer:');
+          append(result.answer);
+        }).catch(function (err) {
+          append('Error: ' + err.message);
+        }).then(function () {
+          runBtn.disabled = false;
+        });
+      });
+    })();
   </script>
 </body>
 </html>

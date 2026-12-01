@@ -1,75 +1,43 @@
 {
-  "name": "Hibbert IT Solutions Agent Network",
-  "description": "A small open agent network that answers questions about the studio's published engineering work, exposes its capabilities to other agentic websites, and can be driven from the browser without a server.",
+  "name": "Cognizant Agentic Web Network",
   "version": "1.0.0",
-  "capabilities": [
-    {
-      "id": "describe_network",
-      "name": "Describe network",
-      "description": "Return the network's name, description, and the list of agents it contains.",
-      "input_schema": {
-        "type": "object",
-        "properties": {}
-      },
-      "output_schema": {
-        "type": "object"
-      }
-    },
-    {
-      "id": "list_agents",
-      "name": "List agents",
-      "description": "Return the agents declared in this network with their ids and capabilities.",
-      "input_schema": {
-        "type": "object",
-        "properties": {}
-      },
-      "output_schema": {
-        "type": "object"
-      }
-    },
-    {
-      "id": "ask_agent",
-      "name": "Ask an agent",
-      "description": "Send a free-text question to a named agent and receive its reply.",
-      "input_schema": {
-        "type": "object",
-        "properties": {
-          "agent_id": {
-            "type": "string"
-          },
-          "question": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "agent_id",
-          "question"
-        ]
-      },
-      "output_schema": {
-        "type": "object"
-      }
-    }
-  ],
+  "description": "A three-agent network (planner, researcher, writer) that plans, researches, and drafts answers in the browser, callable by users and by other agentic websites.",
+  "spec": "https://github.com/cognizant-ai-labs/agentic-web",
   "agents": [
     {
-      "id": "analyst",
-      "name": "Analyst",
-      "description": "Answers questions about the studio's published engineering work and points callers at the right capability.",
+      "name": "planner",
+      "role": "Decomposes a user request into an ordered plan of research questions.",
       "capabilities": [
-        "describe_network",
-        "list_agents",
-        "ask_agent"
-      ]
+        "plan",
+        "decompose",
+        "route"
+      ],
+      "inputs": ["request"],
+      "outputs": ["plan"]
     },
     {
-      "id": "summariser",
-      "name": "Summariser",
-      "description": "Condenses the network's declared capabilities for a caller that only wants the surface.",
+      "name": "researcher",
+      "role": "Answers each planned question, optionally fetching from other agentic websites.",
       "capabilities": [
-        "describe_network",
-        "list_agents"
-      ]
+        "research",
+        "fetch",
+        "summarise"
+      ],
+      "inputs": ["question"],
+      "outputs": ["findings"]
+    },
+    {
+      "name": "writer",
+      "role": "Synthesises the findings into a final answer for the user.",
+      "capabilities": [
+        "write",
+        "synthesise",
+        "cite"
+      ],
+      "inputs": ["findings"],
+      "outputs": ["answer"]
     }
-  ]
+  ],
+  "entrypoint": "run",
+  "runtime": "runtime.js"
 }

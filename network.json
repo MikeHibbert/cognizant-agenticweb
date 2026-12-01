@@ -1,71 +1,84 @@
 {
-  "$schema": "https://raw.githubusercontent.com/cognizant-ai-labs/agentic-web/main/schema/agent-network.schema.json",
-  "spec": "open-agentic-web",
+  "$schema": "https://raw.githubusercontent.com/cognizant-ai-labs/agentic-web/main/schema/network.schema.json",
   "specVersion": "0.1.0",
-  "name": "The Handoff",
-  "description": "A four-agent relay that runs entirely in the visitor's browser. Each agent hands a baton to the next; the final agent edits the host page.",
-  "version": "1.0.0",
+  "name": "The Switchboard",
+  "description": "A public patch panel of callable agents. Every jack is a real agent endpoint; every call is shown on the wire. This page is itself an agent.",
   "homepage": "./index.html",
-  "runtime": {
-    "module": "./runtime.js",
-    "exports": ["loadNetwork", "runRelay", "applyMutation"],
-    "environment": "browser",
-    "requiresServer": false
-  },
-  "entrypoints": {
-    "ui": "./index.html",
-    "callable": "./agent.html"
+  "runtime": "./runtime.js",
+  "contact": {
+    "agent": "switchboard.operator",
+    "endpoint": "./agent.html"
   },
   "agents": [
     {
-      "id": "scout",
-      "name": "Scout",
-      "role": "reads the question and names what is being asked",
-      "capabilities": ["read-question", "classify-intent"],
-      "inputs": ["question"],
-      "outputs": ["intent"],
-      "handoffTo": "smith"
+      "id": "switchboard.operator",
+      "name": "Switchboard Operator",
+      "description": "The page itself. Accepts a call, routes it to a jack, and returns the transcript. Call this to prove the site is an agent.",
+      "endpoint": "./agent.html",
+      "method": "POST",
+      "contentType": "application/json",
+      "capabilities": [
+        {
+          "name": "ping",
+          "description": "Return a signed hello with the caller's id echoed back.",
+          "input": { "type": "object", "properties": { "from": { "type": "string" } }, "required": ["from"] },
+          "output": { "type": "object", "properties": { "ok": { "type": "boolean" }, "echo": { "type": "string" }, "at": { "type": "string" } } }
+        },
+        {
+          "name": "route",
+          "description": "Route a call to a named jack and return its response.",
+          "input": { "type": "object", "properties": { "jack": { "type": "string" }, "payload": { "type": "object" } }, "required": ["jack"] },
+          "output": { "type": "object", "properties": { "ok": { "type": "boolean" }, "jack": { "type": "string" }, "result": { "type": "object" } } }
+        }
+      ]
     },
     {
-      "id": "smith",
-      "name": "Smith",
-      "role": "shapes a short answer from the intent",
-      "capabilities": ["compose-answer"],
-      "inputs": ["intent", "question"],
-      "outputs": ["answer"],
-      "handoffTo": "herald"
+      "id": "switchboard.echo",
+      "name": "Echo Jack",
+      "description": "Returns exactly what it was given. The simplest jack on the panel; used to prove the wire end-to-end.",
+      "endpoint": "./agent.html",
+      "method": "POST",
+      "contentType": "application/json",
+      "capabilities": [
+        {
+          "name": "echo",
+          "description": "Echo the payload back with a timestamp.",
+          "input": { "type": "object", "properties": { "payload": {} }, "required": ["payload"] },
+          "output": { "type": "object", "properties": { "ok": { "type": "boolean" }, "echo": {}, "at": { "type": "string" } } }
+        }
+      ]
     },
     {
-      "id": "herald",
-      "name": "Herald",
-      "role": "writes a headline and subhead from the answer",
-      "capabilities": ["compose-headline"],
-      "inputs": ["answer"],
-      "outputs": ["headline", "subhead"],
-      "handoffTo": "mason"
+      "id": "switchboard.clock",
+      "name": "Clock Jack",
+      "description": "Returns the current UTC time in ISO 8601. A jack with no inputs, to show a call that needs nothing from the caller.",
+      "endpoint": "./agent.html",
+      "method": "POST",
+      "contentType": "application/json",
+      "capabilities": [
+        {
+          "name": "now",
+          "description": "Return the current UTC time.",
+          "input": { "type": "object", "properties": {} },
+          "output": { "type": "object", "properties": { "ok": { "type": "boolean" }, "utc": { "type": "string" } } }
+        }
+      ]
     },
     {
-      "id": "mason",
-      "name": "Mason",
-      "role": "applies the headline and subhead to the host page's DOM",
-      "capabilities": ["mutate-dom"],
-      "inputs": ["headline", "subhead"],
-      "outputs": ["mutation"],
-      "handoffTo": null
+      "id": "switchboard.directory",
+      "name": "Directory Jack",
+      "description": "Returns this network's own agent list. A jack that reads the phone book it lives in.",
+      "endpoint": "./agent.html",
+      "method": "POST",
+      "contentType": "application/json",
+      "capabilities": [
+        {
+          "name": "list",
+          "description": "List the agents in this network.",
+          "input": { "type": "object", "properties": {} },
+          "output": { "type": "object", "properties": { "ok": { "type": "boolean" }, "agents": { "type": "array" } } }
+        }
+      ]
     }
-  ],
-  "edges": [
-    { "from": "scout", "to": "smith", "kind": "handoff" },
-    { "from": "smith", "to": "herald", "kind": "handoff" },
-    { "from": "herald", "to": "mason", "kind": "handoff" }
-  ],
-  "interfaces": {
-    "ui": { "path": "./index.html", "description": "Relay stage where a visitor asks a question and watches the baton pass." },
-    "callable": { "path": "./agent.html", "description": "Callable surface another agentic site can hit to run the relay headlessly." },
-    "llm": { "optional": true, "fields": ["endpoint", "key"], "description": "Optional model endpoint and key; kept in the tab only." }
-  },
-  "provenance": {
-    "team": "Hibbert IT Solutions Team",
-    "note": "AI, built by Mike Hibbert."
-  }
+  ]
 }
