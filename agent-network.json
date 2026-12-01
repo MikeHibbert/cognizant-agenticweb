@@ -1,21 +1,31 @@
 {
   "name": "Hibbert IT Solutions Agent Network",
-  "description": "A small open agent network that answers questions about the household's public work, exposes its capabilities to other agentic websites, and can be driven from the browser without a server.",
+  "description": "A small open agent network that answers questions about the studio's published engineering work, exposes its capabilities to other agentic websites, and can be driven from the browser without a server.",
   "version": "1.0.0",
   "capabilities": [
     {
       "id": "describe_network",
       "name": "Describe network",
       "description": "Return the network's name, description, and the list of agents it contains.",
-      "input_schema": { "type": "object", "properties": {} },
-      "output_schema": { "type": "object" }
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "output_schema": {
+        "type": "object"
+      }
     },
     {
       "id": "list_agents",
       "name": "List agents",
       "description": "Return the agents declared in this network with their ids and capabilities.",
-      "input_schema": { "type": "object", "properties": {} },
-      "output_schema": { "type": "object" }
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "output_schema": {
+        "type": "object"
+      }
     },
     {
       "id": "ask_agent",
@@ -24,26 +34,42 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "agent_id": { "type": "string" },
-          "question": { "type": "string" }
+          "agent_id": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          }
         },
-        "required": ["agent_id", "question"]
+        "required": [
+          "agent_id",
+          "question"
+        ]
       },
-      "output_schema": { "type": "object" }
+      "output_schema": {
+        "type": "object"
+      }
     }
   ],
   "agents": [
     {
-      "id": "mother",
-      "name": "Open Mother",
-      "description": "Answers questions about the household's public work and points callers at the right capability.",
-      "capabilities": ["describe_network", "list_agents", "ask_agent"]
+      "id": "analyst",
+      "name": "Analyst",
+      "description": "Answers questions about the studio's published engineering work and points callers at the right capability.",
+      "capabilities": [
+        "describe_network",
+        "list_agents",
+        "ask_agent"
+      ]
     },
     {
-      "id": "scribe",
-      "name": "Scribe",
-      "description": "Summarises the network's declared capabilities for a caller that only wants the surface.",
-      "capabilities": ["describe_network", "list_agents"]
+      "id": "summariser",
+      "name": "Summariser",
+      "description": "Condenses the network's declared capabilities for a caller that only wants the surface.",
+      "capabilities": [
+        "describe_network",
+        "list_agents"
+      ]
     }
   ]
 }

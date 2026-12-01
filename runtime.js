@@ -47,10 +47,10 @@ function askAgent({ agent_id, question } = {}) {
   const agent = AGENTS.get(agent_id);
   const q = question.trim();
   let reply;
-  if (agent.id === "mother") {
-    reply = `Open Mother hears: "${q}". This network declares ${network.agents.length} agents and ${network.capabilities.length} capabilities. Ask 'list_agents' for the surface, or 'describe_network' for the summary.`;
-  } else if (agent.id === "scribe") {
-    reply = `Scribe summarises: ${network.name} - ${network.description}`;
+  if (agent.id === "analyst") {
+    reply = `Analyst hears: "${q}". This network declares ${network.agents.length} agents and ${network.capabilities.length} capabilities. Ask 'list_agents' for the surface, or 'describe_network' for the summary.`;
+  } else if (agent.id === "summariser") {
+    reply = `Summariser says: ${network.name} - ${network.description}`;
   } else {
     reply = `${agent.name} acknowledges: "${q}".`;
   }

@@ -59,6 +59,8 @@ from __future__ import annotations
 import json
 import re
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -287,10 +289,25 @@ def check_r6(manifest: dict[str, Any]) -> None:
             continue
         if not (ROOT / rel).is_file():
             problems.append(f"{key} path does not resolve: {rel}")
+    # WHY(Father, 1 Dec 2026): a declared URL is not a live one - the invented
+    # host passed this row for a day because nothing ever fetched it. R6 now
+    # asks the URL itself and fails on any answer that is not 2xx, so a green
+    # checker can never sit on a dead host again.
+    if base and isinstance(base, str) and base.startswith(("http://", "https://")):
+        try:
+            request = urllib.request.Request(base, headers={"User-Agent": "site_check/1.0"})
+            with urllib.request.urlopen(request, timeout=8) as response:
+                status = getattr(response, "status", 0) or response.getcode()
+            if not (200 <= int(status) < 300):
+                problems.append(f"public_base_url answered HTTP {status}: {base}")
+        except urllib.error.HTTPError as exc:
+            problems.append(f"public_base_url answered HTTP {exc.code}: {base}")
+        except Exception as exc:
+            problems.append(f"public_base_url unreachable ({type(exc).__name__}): {base}")
     if problems:
         row.fail("; ".join(problems))
         return
-    row.pass_(f"public_base_url={base}; all declared assets resolve")
+    row.pass_(f"public_base_url={base} fetched OK; all declared assets resolve")
 
 
 def main() -> int:
