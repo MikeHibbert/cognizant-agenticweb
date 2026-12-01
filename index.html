@@ -1,198 +1,65 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Handoff — an agent network in your tab</title>
-<link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hibbert IT Solutions Agent Network</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    h1 { font-size: 1.4rem; }
+    form { display: grid; gap: .5rem; margin: 1rem 0; }
+    label { font-weight: 600; }
+    input, select, textarea, button { font: inherit; padding: .4rem .5rem; }
+    pre { background: #1113; padding: .75rem; overflow-x: auto; border-radius: .4rem; }
+    nav a { margin-right: 1rem; }
+  </style>
 </head>
 <body>
-<header class="masthead">
-  <p class="kicker">Open Agentic Web Challenge entry</p>
-  <h1 id="headline">Four agents. One baton. Watch it change this page.</h1>
-  <p class="lede" id="lede">A relay of agents runs in your browser. Each one hands the baton to the next. The last one rewrites this headline. No server, no account, no key required.</p>
-</header>
+  <h1>Hibbert IT Solutions Agent Network</h1>
+  <p>This page is the interaction interface for the agent network. It loads <code>runtime.js</code>, which imports <code>agent-network.json</code> and exposes a callable surface on <code>window.HibbertAgentNetwork</code> for other agentic websites.</p>
+  <nav>
+    <a href="llm-config.html">Configure LLM &amp; keys</a>
+    <a href="agent-network.json">agent-network.json</a>
+  </nav>
 
-<main>
-  <section class="stage" aria-labelledby="stage-title">
-    <h2 id="stage-title" class="visually-hidden">The relay</h2>
-    <ol class="relay" id="relay" aria-live="polite"></ol>
-    <div class="controls">
-      <button id="run" type="button">Run the relay</button>
-      <button id="reset" type="button" class="ghost">Reset</button>
-      <span class="status" id="status" role="status">Idle. Press Run.</span>
-    </div>
-  </section>
+  <form id="ask-form">
+    <label for="agent">Agent</label>
+    <select id="agent" name="agent"></select>
+    <label for="question">Question</label>
+    <textarea id="question" name="question" rows="3" placeholder="Ask the network..."></textarea>
+    <button type="submit">Ask</button>
+  </form>
 
-  <section class="result" aria-labelledby="result-title">
-    <h2 id="result-title">What you get</h2>
-    <dl class="receipt" id="receipt">
-      <div><dt>Answer</dt><dd id="r-answer">—</dd></div>
-      <div><dt>Time</dt><dd id="r-time">—</dd></div>
-      <div><dt>Cost</dt><dd id="r-cost">—</dd></div>
-      <div><dt>Replaces</dt><dd id="r-replaces">—</dd></div>
-    </dl>
-  </section>
+  <h2>Reply</h2>
+  <pre id="reply">(no reply yet)</pre>
 
-  <section class="cross" aria-labelledby="cross-title">
-    <h2 id="cross-title">A call from another origin</h2>
-    <p>This page publishes its own agent surface at <code>agent.html</code>. Below is a real exchange: this page's runtime calls that surface and shows the response it got back, with the origin named.</p>
-    <button id="cross-call" type="button">Call agent.html from this page</button>
-    <pre id="cross-out" class="out" aria-live="polite">No call yet.</pre>
-  </section>
+  <h2>Network surface</h2>
+  <pre id="surface">(loading...)</pre>
 
-  <section class="configure" aria-labelledby="configure-title">
-    <h2 id="configure-title">Optional: point the agents at your own model</h2>
-    <p>Leave blank to use the built-in deterministic reasoner. If you supply an endpoint and key, the runtime will POST to it instead.</p>
-    <form id="config" class="inline-form">
-      <label>Endpoint <input type="url" id="llm-endpoint" placeholder="https://example.com/v1/chat/completions"></label>
-      <label>Key <input type="password" id="llm-key" placeholder="sk-..."></label>
-      <button type="submit">Save</button>
-    </form>
-    <p class="status" id="config-status" role="status">Using built-in reasoner.</p>
-  </section>
+  <script type="module">
+    import { HibbertAgentNetwork } from "./runtime.js";
 
-  <section class="about" aria-labelledby="about-title">
-    <h2 id="about-title">How it works</h2>
-    <p>The network is described in <a href="network.json"><code>network.json</code></a>. The browser loads it with <code>runtime.js</code>, which exports <code>loadNetwork</code>, <code>runRelay</code>, and <code>applyMutation</code>. Each agent in the relay receives the baton, produces one line of reasoning, and passes it on. The final agent's output is applied to this page's DOM by <code>applyMutation</code>.</p>
-    <p>The callable surface is <a href="agent.html"><code>agent.html</code></a>. It accepts a POST with a JSON body and returns a JSON answer, so an agent at another origin can call it.</p>
-  </section>
-</main>
+    const agentSelect = document.getElementById("agent");
+    const replyEl = document.getElementById("reply");
+    const surfaceEl = document.getElementById("surface");
 
-<footer>
-  <p>Built by Mike Hibbert. AI, built by Mike Hibbert.</p>
-</footer>
-
-<script type="module">
-import { loadNetwork, runRelay, applyMutation } from './runtime.js';
-
-const relayEl = document.getElementById('relay');
-const statusEl = document.getElementById('status');
-const runBtn = document.getElementById('run');
-const resetBtn = document.getElementById('reset');
-const headlineEl = document.getElementById('headline');
-const ledeEl = document.getElementById('lede');
-const rAnswer = document.getElementById('r-answer');
-const rTime = document.getElementById('r-time');
-const rCost = document.getElementById('r-cost');
-const rReplaces = document.getElementById('r-replaces');
-const crossBtn = document.getElementById('cross-call');
-const crossOut = document.getElementById('cross-out');
-const configForm = document.getElementById('config');
-const configStatus = document.getElementById('config-status');
-const llmEndpoint = document.getElementById('llm-endpoint');
-const llmKey = document.getElementById('llm-key');
-
-const originalHeadline = headlineEl.textContent;
-const originalLede = ledeEl.textContent;
-
-let network = null;
-
-function renderAgents(net) {
-  relayEl.innerHTML = '';
-  for (const agent of net.agents) {
-    const li = document.createElement('li');
-    li.className = 'agent';
-    li.dataset.id = agent.id;
-    li.innerHTML = `
-      <div class="baton" aria-hidden="true"></div>
-      <div class="body">
-        <h3>${agent.name}</h3>
-        <p class="role">${agent.role}</p>
-        <p class="thought" data-thought>—</p>
-      </div>`;
-    relayEl.appendChild(li);
-  }
-}
-
-function setStatus(text) { statusEl.textContent = text; }
-
-function reset() {
-  headlineEl.textContent = originalHeadline;
-  ledeEl.textContent = originalLede;
-  rAnswer.textContent = '—';
-  rTime.textContent = '—';
-  rCost.textContent = '—';
-  rReplaces.textContent = '—';
-  for (const el of relayEl.querySelectorAll('.agent')) {
-    el.classList.remove('active', 'done');
-    const t = el.querySelector('[data-thought]');
-    if (t) t.textContent = '—';
-  }
-  setStatus('Idle. Press Run.');
-}
-
-async function run() {
-  if (!network) network = await loadNetwork();
-  reset();
-  runBtn.disabled = true;
-  setStatus('Running…');
-  const started = performance.now();
-  const result = await runRelay(network, {
-    onStep(agent, thought, index) {
-      const el = relayEl.querySelector(`.agent[data-id="${agent.id}"]`);
-      if (!el) return;
-      el.classList.add('active');
-      const t = el.querySelector('[data-thought]');
-      if (t) t.textContent = thought;
-      setStatus(`${agent.name} has the baton.`);
-    },
-    onPass(agent) {
-      const el = relayEl.querySelector(`.agent[data-id="${agent.id}"]`);
-      if (el) { el.classList.remove('active'); el.classList.add('done'); }
+    const agents = HibbertAgentNetwork.call("list_agents", {}).result;
+    for (const a of agents) {
+      const opt = document.createElement("option");
+      opt.value = a.id;
+      opt.textContent = a.name;
+      agentSelect.appendChild(opt);
     }
-  });
-  const elapsed = Math.round(performance.now() - started);
-  applyMutation(result.mutation, { headlineEl, ledeEl });
-  rAnswer.textContent = result.answer;
-  rTime.textContent = `${elapsed} ms`;
-  rCost.textContent = result.cost;
-  rReplaces.textContent = result.replaces;
-  setStatus('Done. The last agent rewrote the headline.');
-  runBtn.disabled = false;
-}
+    surfaceEl.textContent = JSON.stringify(HibbertAgentNetwork.call("describe_network", {}).result, null, 2);
 
-runBtn.addEventListener('click', run);
-resetBtn.addEventListener('click', reset);
-
-crossBtn.addEventListener('click', async () => {
-  crossOut.textContent = 'Calling agent.html…';
-  try {
-    const res = await fetch('agent.html', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: 'What is the baton?' })
+    document.getElementById("ask-form").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const agent_id = agentSelect.value;
+      const question = document.getElementById("question").value;
+      const out = HibbertAgentNetwork.call("ask_agent", { agent_id, question });
+      replyEl.textContent = JSON.stringify(out, null, 2);
     });
-    const text = await res.text();
-    let parsed;
-    try { parsed = JSON.parse(text); } catch { parsed = { raw: text }; }
-    crossOut.textContent = JSON.stringify({
-      origin: location.origin,
-      status: res.status,
-      response: parsed
-    }, null, 2);
-  } catch (err) {
-    crossOut.textContent = 'Call failed: ' + err.message;
-  }
-});
-
-configForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const endpoint = llmEndpoint.value.trim();
-  const key = llmKey.value.trim();
-  if (!endpoint) {
-    localStorage.removeItem('handoff.llm');
-    configStatus.textContent = 'Using built-in reasoner.';
-    return;
-  }
-  localStorage.setItem('handoff.llm', JSON.stringify({ endpoint, key }));
-  configStatus.textContent = 'Saved. The runtime will POST to your endpoint.';
-});
-
-(async () => {
-  network = await loadNetwork();
-  renderAgents(network);
-})();
-</script>
+  </script>
 </body>
 </html>

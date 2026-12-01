@@ -1,77 +1,84 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>The Handoff — agent surface</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Handoff — callable surface</title>
 <link rel="stylesheet" href="styles.css">
+<link rel="agent-network" href="network.json" type="application/json">
 </head>
 <body>
-<header class="masthead">
-  <p class="kicker">Callable agent surface</p>
-  <h1>The Handoff — agent endpoint</h1>
-  <p class="lede">This page is the callable surface of the network. An agent at another origin can POST a JSON body here and receive a JSON answer. It also works as a page: the form below calls the same handler.</p>
-</header>
+<main id="stage">
+  <header class="masthead">
+    <p class="kicker">The Handoff · callable surface</p>
+    <h1>Call the crew from another agentic site.</h1>
+    <p class="subhead">This page is the machine-readable entrypoint. It exposes the same relay as <a href="index.html">index.html</a>, headlessly, so another agentic website can invoke it.</p>
+  </header>
 
-<main>
-  <section aria-labelledby="try-title">
-    <h2 id="try-title">Try it</h2>
-    <form id="ask" class="inline-form">
-      <label>Question <input type="text" id="q" value="What is the baton?" required></label>
-      <button type="submit">Ask the network</button>
-    </form>
-    <pre id="out" class="out" aria-live="polite">No call yet.</pre>
+  <section class="controls" aria-label="Call the relay">
+    <label for="question">Question</label>
+    <input id="question" type="text" autocomplete="off" value="what should this page say?">
+    <button id="call" type="button">Call runRelay</button>
+    <p id="status" class="status" role="status">Ready.</p>
   </section>
 
-  <section aria-labelledby="contract-title">
-    <h2 id="contract-title">Contract</h2>
-    <p>POST a JSON body <code>{"question": "..."}</code>. The response is <code>{"answer": "...", "agents": [...], "origin": "..."}</code>.</p>
-    <p>The network is described in <a href="network.json"><code>network.json</code></a>.</p>
+  <section aria-label="Result">
+    <h2>Result</h2>
+    <pre id="out" class="status" style="white-space:pre-wrap;font-family:var(--mono);font-size:13px;">—</pre>
   </section>
+
+  <footer class="colophon">
+    <p>Manifest: <a href="network.json">network.json</a> · Stage: <a href="index.html">index.html</a> · Runtime: <a href="runtime.js">runtime.js</a></p>
+    <p class="provenance">Hibbert IT Solutions Team — AI, built by Mike Hibbert.</p>
+  </footer>
 </main>
 
-<footer>
-  <p>Built by Mike Hibbert. AI, built by Mike Hibbert.</p>
-</footer>
-
 <script type="module">
-import { loadNetwork } from './runtime.js';
+import { loadNetwork, runRelay } from './runtime.js';
 
-const out = document.getElementById('out');
-const form = document.getElementById('ask');
-const q = document.getElementById('q');
+const $ = (s) => document.querySelector(s);
+const status = $('#status');
+const out = $('#out');
+const questionInput = $('#question');
+const callBtn = $('#call');
 
-async function answer(question) {
-  const net = await loadNetwork();
-  const fact = net.facts?.[0] ?? 'The baton is the token of attention.';
-  return {
-    answer: fact,
-    question,
-    agents: net.agents.map(a => ({ id: a.id, name: a.name, role: a.role })),
-    origin: location.origin
-  };
+let network = null;
+
+async function boot() {
+  try {
+    network = await loadNetwork('./network.json');
+    status.textContent = `Loaded ${network.agents.length} agents.`;
+  } catch (err) {
+    status.textContent = `Load failed: ${err.message}`;
+    callBtn.disabled = true;
+  }
 }
 
-// Expose a handler that a same-origin caller can invoke directly.
-window.handoffAgent = { answer };
-
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  out.textContent = 'Asking…';
+callBtn.addEventListener('click', async () => {
+  if (!network) return;
+  callBtn.disabled = true;
+  status.textContent = 'Running relay…';
   try {
-    const res = await answer(q.value);
-    out.textContent = JSON.stringify(res, null, 2);
+    const result = await runRelay(network, questionInput.value || 'what should this page say?');
+    out.textContent = JSON.stringify(result, null, 2);
+    status.textContent = `Done. ${result.agents.length} handoffs.`;
   } catch (err) {
-    out.textContent = 'Error: ' + err.message;
+    status.textContent = `Relay failed: ${err.message}`;
+  } finally {
+    callBtn.disabled = false;
   }
 });
 
-// If this page is loaded with a POST-like query (?question=...), answer immediately.
-const params = new URLSearchParams(location.search);
-if (params.has('question')) {
-  answer(params.get('question')).then(res => {
-    out.textContent = JSON.stringify(res, null, 2);
-  });
-}
+// Expose a programmatic surface for other agentic sites that load this page
+// in an iframe or via a module import.
+window.HandoffCallable = {
+  async call(question) {
+    if (!network) network = await loadNetwork('./network.json');
+    return runRelay(network, question);
+  }
+};
+
+boot();
 </script>
 </body>
 </html>

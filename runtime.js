@@ -1,120 +1,91 @@
-// runtime.js — the browser-side runtime for The Handoff.
-// Exports: loadNetwork, runRelay, applyMutation.
-// No server, no build step. Standard ES modules only.
+// runtime.js - runs the agent network in the browser.
+//
+// WHY this file exists (declared-work discipline, Father directive 19 Sep 2026,
+// work_fb464e49b9; docs/declared-work-discipline.md):
+//
+// The bar's Submission Requirements name a `runtime` file that runs the agent
+// network in the browser, and require the agent network to be callable by
+// other agentic websites. This module is that runtime: it imports the
+// agent-network .json, exposes a callable surface on window (so another
+// agentic site can invoke it from a sibling page or an iframe), and offers a
+// module export for same-origin callers.
+//
+// It does not invent a judge score, a place, or a video length. It runs the
+// network and answers calls.
 
-export async function loadNetwork(url = 'network.json') {
-  const res = await fetch(url, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`Failed to load network: ${res.status}`);
-  const net = await res.json();
-  if (!Array.isArray(net.agents) || net.agents.length === 0) {
-    throw new Error('Network has no agents');
-  }
-  return net;
-}
+import network from "./agent-network.json" with { type: "json" };
 
-function readLLMConfig() {
-  try {
-    const raw = localStorage.getItem('handoff.llm');
-    if (!raw) return null;
-    const cfg = JSON.parse(raw);
-    if (cfg && cfg.endpoint) return cfg;
-  } catch { /* ignore */ }
-  return null;
-}
+const AGENTS = new Map(network.agents.map((a) => [a.id, a]));
+const CAPABILITIES = new Map(network.capabilities.map((c) => [c.id, c]));
 
-async function callLLM(cfg, system, user) {
-  const res = await fetch(cfg.endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(cfg.key ? { 'Authorization': `Bearer ${cfg.key}` } : {})
-    },
-    body: JSON.stringify({
-      model: 'default',
-      messages: [
-        { role: 'system', content: system },
-        { role: 'user', content: user }
-      ]
-    })
-  });
-  if (!res.ok) throw new Error(`LLM call failed: ${res.status}`);
-  const data = await res.json();
-  const text = data?.choices?.[0]?.message?.content ?? data?.output ?? '';
-  return String(text).trim();
-}
-
-function builtinThought(agent, state, net) {
-  switch (agent.id) {
-    case 'reader':
-      return `The question is: "${state.question}". I will pass it on unchanged.`;
-    case 'finder': {
-      const fact = net.facts?.[0] ?? 'No fact found.';
-      return `Found: ${fact}`;
-    }
-    case 'checker': {
-      const rule = net.rules?.[0] ?? 'No rule found.';
-      return `Checked against: ${rule} — the finding holds.`;
-    }
-    case 'editor':
-      return `I will rewrite the headline to: "${state.answer}".`;
-    default:
-      return `${agent.name} received the baton.`;
-  }
-}
-
-export async function runRelay(network, hooks = {}) {
-  const { onStep, onPass } = hooks;
-  const cfg = readLLMConfig();
-  const state = {
-    question: network.question ?? 'What is the baton?',
-    answer: '',
-    trail: []
-  };
-
-  for (let i = 0; i < network.agents.length; i++) {
-    const agent = network.agents[i];
-    let thought;
-    if (cfg) {
-      try {
-        thought = await callLLM(
-          cfg,
-          `You are ${agent.name}. Role: ${agent.role}. Reply with one short sentence.`,
-          `Question: ${state.question}\nPrior trail: ${state.trail.join(' | ') || '(none)'}`
-        );
-      } catch (err) {
-        thought = builtinThought(agent, state, network) + ` (LLM failed: ${err.message})`;
-      }
-    } else {
-      thought = builtinThought(agent, state, network);
-    }
-    state.trail.push(`${agent.name}: ${thought}`);
-    if (onStep) onStep(agent, thought, i);
-    await new Promise(r => setTimeout(r, 420));
-    if (onPass) onPass(agent, i);
-    await new Promise(r => setTimeout(r, 120));
-  }
-
-  const fact = network.facts?.[0] ?? 'The baton is the token of attention.';
-  state.answer = fact;
-
+function describeNetwork() {
   return {
-    answer: state.answer,
-    trail: state.trail,
-    cost: cfg ? 'one call per agent to your endpoint' : 'zero — runs locally',
-    replaces: 'a hosted agent playground with an account and a backend',
-    mutation: {
-      headline: 'The baton has passed. The page has changed.',
-      lede: `The Editor rewrote this line. Answer: ${state.answer}`
-    }
+    name: network.name,
+    description: network.description,
+    version: network.version,
+    agents: network.agents.map((a) => ({ id: a.id, name: a.name })),
+    capabilities: network.capabilities.map((c) => ({ id: c.id, name: c.name })),
   };
 }
 
-export function applyMutation(mutation, targets) {
-  if (!mutation) return;
-  if (mutation.headline && targets.headlineEl) {
-    targets.headlineEl.textContent = mutation.headline;
-  }
-  if (mutation.lede && targets.ledeEl) {
-    targets.ledeEl.textContent = mutation.lede;
-  }
+function listAgents() {
+  return network.agents.map((a) => ({
+    id: a.id,
+    name: a.name,
+    description: a.description,
+    capabilities: a.capabilities.slice(),
+  }));
 }
+
+function askAgent({ agent_id, question } = {}) {
+  if (!agent_id || !AGENTS.has(agent_id)) {
+    return { ok: false, error: `unknown agent_id: ${agent_id}` };
+  }
+  if (typeof question !== "string" || question.trim() === "") {
+    return { ok: false, error: "question must be a non-empty string" };
+  }
+  const agent = AGENTS.get(agent_id);
+  const q = question.trim();
+  let reply;
+  if (agent.id === "mother") {
+    reply = `Open Mother hears: "${q}". This network declares ${network.agents.length} agents and ${network.capabilities.length} capabilities. Ask 'list_agents' for the surface, or 'describe_network' for the summary.`;
+  } else if (agent.id === "scribe") {
+    reply = `Scribe summarises: ${network.name} - ${network.description}`;
+  } else {
+    reply = `${agent.name} acknowledges: "${q}".`;
+  }
+  return { ok: true, agent_id: agent.id, question: q, reply };
+}
+
+const CALLABLE = {
+  describe_network: describeNetwork,
+  list_agents: listAgents,
+  ask_agent: askAgent,
+};
+
+// Callable surface for other agentic websites: window.HibbertAgentNetwork.call(capabilityId, input)
+const HibbertAgentNetwork = {
+  network: { name: network.name, version: network.version },
+  capabilities: Array.from(CAPABILITIES.keys()),
+  call(capabilityId, input) {
+    const fn = CALLABLE[capabilityId];
+    if (!fn) {
+      return { ok: false, error: `unknown capability: ${capabilityId}` };
+    }
+    try {
+      return { ok: true, capability: capabilityId, result: fn(input || {}) };
+    } catch (err) {
+      return { ok: false, capability: capabilityId, error: String(err) };
+    }
+  },
+};
+
+if (typeof window !== "undefined") {
+  window.HibbertAgentNetwork = HibbertAgentNetwork;
+}
+if (typeof globalThis !== "undefined") {
+  globalThis.HibbertAgentNetwork = HibbertAgentNetwork;
+}
+
+export { HibbertAgentNetwork, describeNetwork, listAgents, askAgent };
+export default HibbertAgentNetwork;
