@@ -42,6 +42,21 @@
       </div>
     </aside>
 
+    <!-- WHY a book rather than nothing, and WHY it sits above the corridor
+         (Father, 1 Dec 2026: "you SHOW them WHY", "actions speak louder than
+         words"): the reason to come back is the engagement already booked, still
+         on the page after a reload, one click from the same door. Captured from
+         the live page on 1 Dec 2026, the book was rendered below four door
+         cards, so a returning visitor had to scroll to find the thing the site
+         is arguing for - the return was shown, but not where it is seen. It now
+         sits directly under the ask. The page acts it out instead of claiming
+         it. -->
+    <section class="book" aria-labelledby="book-title">
+      <h2 class="book-title" id="book-title">Your engagement book</h2>
+      <p class="book-status" id="book-status" role="status">Nothing booked yet. Your first engagement is kept here, so the next visit starts where this one ends.</p>
+      <ol id="book-list" class="book-list"></ol>
+    </section>
+
     <section class="corridor" aria-labelledby="corridor-title">
       <h2 class="corridor-title" id="corridor-title">The corridor</h2>
       <p class="corridor-status" id="corridor-status" role="status">The doors are opening…</p>
@@ -82,16 +97,6 @@
         </dl>
         <p class="card-receipt"><a id="card-receipt" class="receipt-link" href="#">Raw receipt</a></p>
       </article>
-    </section>
-
-    <!-- WHY a book rather than nothing (Father, 1 Dec 2026: "you SHOW them WHY",
-         "actions speak louder than words"): the reason to come back is the
-         engagement already booked, still on the page after a reload, one click
-         from the same door. The page acts that out instead of claiming it. -->
-    <section class="book" aria-labelledby="book-title">
-      <h2 class="book-title" id="book-title">Your engagement book</h2>
-      <p class="book-status" id="book-status" role="status">Nothing booked yet. Your first engagement is kept here, so the next visit starts where this one ends.</p>
-      <ol id="book-list" class="book-list"></ol>
     </section>
 
     <footer class="hall-foot">
